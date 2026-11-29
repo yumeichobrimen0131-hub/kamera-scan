@@ -1,175 +1,168 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
-  <title>QR Code Scanner</title>
+  <title>QR Absensi Sekolah</title>
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
     * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
     }
 
     body {
-      min-height: 100vh;
-      background: #0f172a;
-      color: #f8fafc;
-      font-family: Arial, sans-serif;
-      padding: 20px;
+      min-height:100vh;
+      background:#0f172a;
+      color:#f8fafc;
+      font-family:Arial,sans-serif;
+      padding:20px;
     }
 
     .container {
-      max-width: 500px;
-      margin: 35px auto;
+      max-width:500px;
+      margin:35px auto;
     }
 
     header {
-      text-align: center;
-      margin-bottom: 25px;
+      text-align:center;
+      margin-bottom:25px;
     }
 
     header h1 {
-      font-size: 28px;
-      margin-bottom: 8px;
+      font-size:28px;
+      margin-bottom:8px;
     }
 
     header p {
-      color: #94a3b8;
-      font-size: 14px;
+      color:#94a3b8;
+      font-size:14px;
     }
 
     .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 18px;
+      background:#1e293b;
+      border:1px solid #334155;
+      border-radius:16px;
+      padding:20px;
+      margin-bottom:18px;
     }
 
     .card h2 {
-      font-size: 17px;
-      margin-bottom: 15px;
+      font-size:17px;
+      margin-bottom:15px;
     }
 
     #reader {
-      width: 100%;
-      overflow: hidden;
-      border-radius: 12px;
-      background: #020617;
+      width:100%;
+      overflow:hidden;
+      border-radius:12px;
+      background:#020617;
     }
 
     #reader video {
-      border-radius: 12px;
+      border-radius:12px;
     }
 
     .buttons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 15px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:15px;
     }
 
     button {
-      border: none;
-      padding: 13px 8px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
+      border:none;
+      padding:13px 8px;
+      border-radius:9px;
+      font-size:13px;
+      font-weight:bold;
+      cursor:pointer;
     }
 
     button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
+      opacity:.4;
+      cursor:not-allowed;
     }
 
     .start {
-      background: #2563eb;
-      color: white;
+      background:#2563eb;
+      color:white;
     }
 
     .switch {
-      background: #475569;
-      color: white;
+      background:#475569;
+      color:white;
     }
 
     .stop {
-      background: #dc2626;
-      color: white;
+      background:#dc2626;
+      color:white;
     }
 
     .status {
-      background: #0f172a;
-      color: #cbd5e1;
-      padding: 13px;
-      border-radius: 9px;
-      margin-top: 15px;
-      text-align: center;
-      font-size: 13px;
+      background:#0f172a;
+      color:#cbd5e1;
+      padding:13px;
+      border-radius:9px;
+      margin-top:15px;
+      text-align:center;
+      font-size:13px;
+      line-height:1.5;
     }
 
     .result {
-      display: none;
-      margin-top: 18px;
-      background: #0f2d24;
-      border: 1px solid #16a34a;
-      border-radius: 12px;
-      padding: 15px;
+      display:none;
+      margin-top:18px;
+      background:#0f2d24;
+      border:1px solid #16a34a;
+      border-radius:12px;
+      padding:15px;
     }
 
     .result h3 {
-      color: #4ade80;
-      margin-bottom: 12px;
+      color:#4ade80;
+      margin-bottom:12px;
     }
 
     .result-value {
-      color: white;
-      background: #071c16;
-      padding: 13px;
-      border-radius: 8px;
-      overflow-wrap: anywhere;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .copy {
-      background: #16a34a;
-      color: white;
-      width: 100%;
-      margin-top: 12px;
+      color:white;
+      background:#071c16;
+      padding:13px;
+      border-radius:8px;
+      overflow-wrap:anywhere;
+      font-size:14px;
+      line-height:1.5;
     }
 
     .reset {
-      background: #334155;
-      color: white;
-      width: 100%;
-      margin-top: 8px;
+      background:#334155;
+      color:white;
+      width:100%;
+      margin-top:12px;
     }
 
     footer {
-      text-align: center;
-      color: #64748b;
-      font-size: 12px;
-      margin-top: 25px;
+      text-align:center;
+      color:#64748b;
+      font-size:12px;
+      margin-top:25px;
     }
 
-    @media(max-width: 400px) {
+    @media(max-width:400px) {
       body {
-        padding: 12px;
+        padding:12px;
       }
 
       .container {
-        margin-top: 20px;
+        margin-top:20px;
       }
 
       .card {
-        padding: 14px;
+        padding:14px;
       }
     }
   </style>
@@ -180,8 +173,8 @@
   <main class="container">
 
     <header>
-      <h1>QR Code Scanner</h1>
-      <p>Scan QR Code menggunakan kamera perangkat</p>
+      <h1>QR Absensi Sekolah</h1>
+      <p>Scan QR untuk mencatat kehadiran siswa</p>
     </header>
 
     <section class="card">
@@ -219,11 +212,7 @@
 
         <div class="result-value" id="qrValue"></div>
 
-        <button class="copy" onclick="copyResult()">
-          Salin Hasil
-        </button>
-
-        <button class="reset" onclick="resetResult()">
+        <button class="reset" onclick="resetScanner()">
           Scan QR Berikutnya
         </button>
 
@@ -232,12 +221,21 @@
     </section>
 
     <footer>
-      QR CODE SCANNER
+      SISTEM ABSENSI QR SEKOLAH
     </footer>
 
   </main>
 
   <script>
+    /*
+    ========================================================
+    GANTI URL DI BAWAH DENGAN URL WEB APP APPS SCRIPT
+    ========================================================
+    */
+
+    const WEB_APP_URL =
+      "GANTI_DENGAN_URL_WEB_APP_APPS_SCRIPT";
+
     let scanner = null;
     let cameras = [];
     let cameraIndex = 0;
@@ -250,7 +248,9 @@
 
     function updateButtons() {
       document.getElementById("startBtn").disabled = running;
+
       document.getElementById("stopBtn").disabled = !running;
+
       document.getElementById("switchBtn").disabled =
         !running || cameras.length < 2;
     }
@@ -287,19 +287,22 @@
         await scanner.start(
           cameras[index].id,
           {
-            fps: 10,
-            qrbox: function(width, height) {
+            fps:10,
+
+            qrbox:function(width,height) {
               const size = Math.floor(
-                Math.min(width, height) * 0.75
+                Math.min(width,height) * 0.75
               );
 
               return {
-                width: size,
-                height: size
+                width:size,
+                height:size
               };
             }
           },
+
           onScanSuccess,
+
           function() {}
         );
 
@@ -308,11 +311,13 @@
         cameraIndex = index;
 
         updateButtons();
+
         status("Kamera aktif. Arahkan ke QR Code.");
 
       } catch (error) {
         running = false;
         updateButtons();
+
         status("Kamera gagal diaktifkan: " + error);
       }
     }
@@ -341,16 +346,21 @@
         await scanner.stop();
 
         running = false;
-        updateButtons();
 
-        status("Kamera berhasil dihentikan.");
+        updateButtons();
 
       } catch (error) {
         status("Gagal menghentikan kamera.");
       }
     }
 
-    function onScanSuccess(decodedText) {
+    /*
+    ========================================================
+    QR BERHASIL DIBACA -> KIRIM KE APPS SCRIPT
+    ========================================================
+    */
+
+    async function onScanSuccess(decodedText) {
       if (processing) return;
 
       processing = true;
@@ -361,24 +371,47 @@
       document.getElementById("result").style.display =
         "block";
 
-      status("QR Code berhasil dibaca!");
+      status("QR berhasil dibaca. Mengirim data absensi...");
 
-      stopCamera();
+      await stopCamera();
+
+      sendQRToAppsScript(decodedText);
     }
 
-    async function copyResult() {
-      const value =
-        document.getElementById("qrValue").textContent;
+    function sendQRToAppsScript(qr) {
 
-      try {
-        await navigator.clipboard.writeText(value);
-        alert("Hasil berhasil disalin!");
-      } catch (error) {
-        alert("Tidak dapat menyalin hasil.");
+      if (
+        WEB_APP_URL.includes("GANTI_DENGAN_URL") ||
+        !WEB_APP_URL.includes("/exec")
+      ) {
+        status(
+          "URL Web App belum dipasang dengan benar."
+        );
+
+        processing = false;
+        return;
       }
+
+      const url =
+        WEB_APP_URL +
+        "?action=scan&qr=" +
+        encodeURIComponent(qr);
+
+      status(
+        "Mengirim absensi ke database. " +
+        "Halaman akan menampilkan hasil proses."
+      );
+
+      /*
+      Navigasi langsung ke Apps Script.
+      doGet(action=scan) akan memproses QR,
+      menyimpan absensi, lalu menampilkan hasil.
+      */
+
+      window.location.href = url;
     }
 
-    function resetResult() {
+    function resetScanner() {
       document.getElementById("result").style.display =
         "none";
 
@@ -387,15 +420,18 @@
       processing = false;
 
       status("Siap melakukan pemindaian berikutnya.");
+
+      startCamera();
     }
 
-    window.addEventListener("beforeunload", function() {
+    window.addEventListener("beforeunload",function() {
       if (scanner && running) {
-        scanner.stop().catch(function() {});
+        scanner.stop().catch(function(){});
       }
     });
 
     updateButtons();
+
   </script>
 
 </body>
