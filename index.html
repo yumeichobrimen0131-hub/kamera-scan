@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>QR Code Scanner</title>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 35px auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    header h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 17px;
+      margin-bottom: 15px;
+    }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #020617;
+    }
+
+    #reader video {
+      border-radius: 12px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    button {
+      border: none;
+      padding: 13px 8px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .start {
+      background: #2563eb;
+      color: white;
+    }
+
+    .switch {
+      background: #475569;
+      color: white;
+    }
+
+    .stop {
+      background: #dc2626;
+      color: white;
+    }
+
+    .status {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 13px;
+      border-radius: 9px;
+      margin-top: 15px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      background: #0f2d24;
+      border: 1px solid #16a34a;
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .result h3 {
+      color: #4ade80;
+      margin-bottom: 12px;
+    }
+
+    .result-value {
+      color: white;
+      background: #071c16;
+      padding: 13px;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .copy {
+      background: #16a34a;
+      color: white;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .reset {
+      background: #334155;
+      color: white;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 12px;
+      margin-top: 25px;
+    }
+
+    @media(max-width: 400px) {
+      body {
+        padding: 12px;
+      }
+
+      .container {
+        margin-top: 20px;
+      }
+
+      .card {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <header>
+      <h1>QR Code Scanner</h1>
+      <p>Scan QR Code menggunakan kamera perangkat</p>
+    </header>
+
+    <section class="card">
+
+      <h2>📷 Camera Scanner</h2>
+
+      <div id="reader"></div>
+
+      <div class="buttons">
+
+        <button class="start" id="startBtn"
+          onclick="startCamera()">
+          ▶ Mulai Kamera
+        </button>
+
+        <button class="switch" id="switchBtn"
+          onclick="switchCamera()" disabled>
+          ⇄ Ganti Kamera
+        </button>
+
+        <button class="stop" id="stopBtn"
+          onclick="stopCamera()" disabled>
+          ■ Hentikan Kamera
+        </button>
+
+      </div>
+
+      <div class="status" id="status">
+        Kamera belum diaktifkan.
+      </div>
+
+      <div class="result" id="result">
+
+        <h3>✓ QR Code Berhasil Dibaca</h3>
+
+        <div class="result-value" id="qrValue"></div>
+
+        <button class="copy" onclick="copyResult()">
+          Salin Hasil
+        </button>
+
+        <button class="reset" onclick="resetResult()">
+          Scan QR Berikutnya
+        </button>
+
+      </div>
+
+    </section>
+
+    <footer>
+      QR CODE SCANNER
+    </footer>
+
+  </main>
+
+  <script>
+    let scanner = null;
+    let cameras = [];
+    let cameraIndex = 0;
+    let running = false;
+    let processing = false;
+
+    function status(message) {
+      document.getElementById("status").textContent = message;
+    }
+
+    function updateButtons() {
+      document.getElementById("startBtn").disabled = running;
+      document.getElementById("stopBtn").disabled = !running;
+      document.getElementById("switchBtn").disabled =
+        !running || cameras.length < 2;
+    }
+
+    async function startCamera() {
+      if (running) return;
+
+      try {
+        status("Memeriksa kamera...");
+
+        if (!scanner) {
+          scanner = new Html5Qrcode("reader");
+        }
+
+        cameras = await Html5Qrcode.getCameras();
+
+        if (!cameras || cameras.length === 0) {
+          throw new Error("Kamera tidak ditemukan.");
+        }
+
+        cameraIndex = cameras.length > 1
+          ? cameras.length - 1
+          : 0;
+
+        await openCamera(cameraIndex);
+
+      } catch (error) {
+        status("Gagal membuka kamera: " + error.message);
+      }
+    }
+
+    async function openCamera(index) {
+      try {
+        await scanner.start(
+          cameras[index].id,
+          {
+            fps: 10,
+            qrbox: function(width, height) {
+              const size = Math.floor(
+                Math.min(width, height) * 0.75
+              );
+
+              return {
+                width: size,
+                height: size
+              };
+            }
+          },
+          onScanSuccess,
+          function() {}
+        );
+
+        running = true;
+        processing = false;
+        cameraIndex = index;
+
+        updateButtons();
+        status("Kamera aktif. Arahkan ke QR Code.");
+
+      } catch (error) {
+        running = false;
+        updateButtons();
+        status("Kamera gagal diaktifkan: " + error);
+      }
+    }
+
+    async function switchCamera() {
+      if (!running || cameras.length < 2) return;
+
+      try {
+        await stopCamera();
+
+        cameraIndex = (cameraIndex + 1) % cameras.length;
+
+        status("Mengganti kamera...");
+
+        await openCamera(cameraIndex);
+
+      } catch (error) {
+        status("Gagal mengganti kamera.");
+      }
+    }
+
+    async function stopCamera() {
+      if (!scanner || !running) return;
+
+      try {
+        await scanner.stop();
+
+        running = false;
+        updateButtons();
+
+        status("Kamera berhasil dihentikan.");
+
+      } catch (error) {
+        status("Gagal menghentikan kamera.");
+      }
+    }
+
+    function onScanSuccess(decodedText) {
+      if (processing) return;
+
+      processing = true;
+
+      document.getElementById("qrValue").textContent =
+        decodedText;
+
+      document.getElementById("result").style.display =
+        "block";
+
+      status("QR Code berhasil dibaca!");
+
+      stopCamera();
+    }
+
+    async function copyResult() {
+      const value =
+        document.getElementById("qrValue").textContent;
+
+      try {
+        await navigator.clipboard.writeText(value);
+        alert("Hasil berhasil disalin!");
+      } catch (error) {
+        alert("Tidak dapat menyalin hasil.");
+      }
+    }
+
+    function resetResult() {
+      document.getElementById("result").style.display =
+        "none";
+
+      document.getElementById("qrValue").textContent = "";
+
+      processing = false;
+
+      status("Siap melakukan pemindaian berikutnya.");
+    }
+
+    window.addEventListener("beforeunload", function() {
+      if (scanner && running) {
+        scanner.stop().catch(function() {});
+      }
+    });
+
+    updateButtons();
+  </script>
+
+</body>
+</html>
